@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Thought page
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center mt-4">Welcome to Django Thought App</h1>
+
+<a class="btn btn-primary mb-4" href="{% url 'thought_add' %}">Add Thought</a>
+
+{% if query %}
+<div class="alert alert-info">
+    Search Results for:
+    <strong>"{{ query }}"</strong>
+</div>
+{% endif %}
+
+<div class="container row gap-3">
+    {% for thought in thoughts %}
+    <div class="card" style="width: 18rem;">
+        <div class="card-body">
+            <h5 class="card-title">{{thought.user.username}}</h5>
+            <p class="card-text">{{thought.text}}</p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-warning">
+        No thoughts found
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
