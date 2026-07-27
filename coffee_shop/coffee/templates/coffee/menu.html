@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ Coffee Shop Menu</title>
+    <!-- Simple CSS framework -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* 1. Yellow Card Background */
+        .card {
+            border: 1px solid #e0c068;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #fff8dc; /* Warm Yellow Background */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* 2. Bold Black Coffee Title */
+        .coffee-title {
+            color: #000000 !important;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        /* 3. Blue Text for Type and Flavor */
+        .coffee-badge {
+            background-color: #e3f2fd;
+            color: #0d47a1 !important; /* Deep Blue Text */
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-right: 5px;
+            border: 1px solid #bbdefb;
+        }
+
+        /* 4. Black Text for Description */
+        .coffee-description {
+            color: #1a1a1a !important; /* Rich Black Text */
+            font-size: 0.95em;
+            margin: 15px 0;
+            line-height: 1.4;
+        }
+
+        /* Card Footer Container */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f0e1a1;
+        }
+
+        /* 5. Bold Black Price */
+        .coffee-price {
+            color: #000000 !important;
+            font-weight: 800;
+            font-size: 1.25em;
+        }
+
+        /* 6. Red 'Out of Stock' Text */
+        .out-of-stock-label {
+            color: #d32f2f !important; /* Bright Red Text */
+            font-weight: bold;
+            font-size: 0.9em;
+            background-color: #ffebee;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Dim card slightly if out of stock */
+        .card.disabled {
+            background-color: #fffde7;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>☕ Welcome to Craft Coffee Shop</h1>
+        <p>Explore our menu of specialty brewed coffees and unique flavors.</p>
+    </header>
+
+    <!-- Search & Filter Form -->
+    <section>
+        <form method="GET" action="" style="display: flex; gap: 10px;">
+            <input
+                type="text"
+                name="search"
+                placeholder="Search coffee by name..."
+                value="{{ search_query }}"
+            >
+            <select name="flavor">
+                <option value="">All Flavors</option>
+                {% for flavor in flavors %}
+                    <option value="{{ flavor }}" {% if flavor == selected_flavor %}selected{% endif %}>
+                        {{ flavor }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Filter</button>
+            <a href="{% url 'coffee_menu' %}" role="button" class="secondary">Reset</a>
+        </form>
+    </section>
+
+    <hr>
+
+    <!-- Menu Grid -->
+    <main class="grid-container">
+        {% for coffee in coffees %}
+            <div class="card {% if not coffee.is_available %}disabled{% endif %}">
+
+                <!-- Coffee Name (Bold Black) -->
+                <h3 class="coffee-title">{{ coffee.name }}</h3>
+
+                <!-- Type & Flavor (Blue Text) -->
+                <div>
+                    <span class="coffee-badge">{{ coffee.type }}</span>
+                    <span class="coffee-badge">{{ coffee.flavor }}</span>
+                </div>
+
+                <!-- Description (Black Text) -->
+                <p class="coffee-description">{{ coffee.description }}</p>
+
+                <!-- Footer: Price & Out of Stock -->
+                <div class="card-footer">
+                    <!-- Price (Bold Black) -->
+                    <span class="coffee-price">${{ coffee.price }}</span>
+
+                    <!-- Out of Stock (Red Text) -->
+                    {% if not coffee.is_available %}
+                        <span class="out-of-stock-label">Out of Stock</span>
+                    {% endif %}
+                </div>
+
+            </div>
+        {% empty %}
+            <p>No coffee items found matching your search!</p>
+        {% endfor %}
+    </main>
+
+</body>
+</html>
